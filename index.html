@@ -1,92 +1,42 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14170f">
-  <title>Scout Hub</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="vendor/leaflet.css">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="topbar">
-    <button class="icon-btn" id="toggleSidebar" title="Show/hide panel" aria-label="Toggle panel">☰</button>
-    <div class="brand">
-      <strong>Scout Hub</strong>
-      <span class="sub" id="brandSub"></span>
-    </div>
-    <select id="propSelect" class="prop-select" title="Switch property"></select>
-    <div class="chip" id="countdown" title="Countdown"></div>
-    <label class="wind-pick" title="Wind direction (where it's blowing FROM). Draws scent cones from every stand.">
-      <span>Wind</span>
-      <select id="windSelect"></select>
-    </label>
-    <button class="btn accent" id="fieldModeBtn" title="Big-button quick logging at your GPS position">📍 Field Log</button>
-  </header>
-
-  <div class="layout">
-    <aside class="sidebar" id="sidebar">
-      <nav class="tabs" role="tablist">
-        <button data-tab="prop">🏞️<span>Property</span></button>
-        <button data-tab="spots">🎯<span>Spots</span></button>
-        <button data-tab="layers" class="active">🗺️<span>Layers</span></button>
-        <button data-tab="mark">✏️<span>Mark</span></button>
-        <button data-tab="intel">🧠<span>Deer Intel</span></button>
-        <button data-tab="plan">📅<span>Plan</span></button>
-        <button data-tab="log">📓<span>Log</span></button>
-        <button data-tab="data">💾<span>Data</span></button>
-      </nav>
-      <section class="panel" id="panel-prop"></section>
-      <section class="panel" id="panel-spots"></section>
-      <section class="panel active" id="panel-layers"></section>
-      <section class="panel" id="panel-mark"></section>
-      <section class="panel" id="panel-intel"></section>
-      <section class="panel" id="panel-plan"></section>
-      <section class="panel" id="panel-log"></section>
-      <section class="panel" id="panel-data"></section>
-    </aside>
-
-    <main class="map-wrap">
-      <div id="map"></div>
-      <div class="drawbar hidden" id="drawbar">
-        <span id="drawMsg">Drawing…</span>
-        <button class="btn small" id="drawUndo">Undo point</button>
-        <button class="btn small accent" id="drawFinish">Finish</button>
-        <button class="btn small ghost" id="drawCancel">Cancel</button>
-      </div>
-      <div class="readout" id="readout">Tap the map for elevation</div>
-      <div class="legend hidden" id="legend"></div>
-    </main>
-  </div>
-
-  <div class="modal hidden" id="fieldModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <strong>Field Log</strong>
-        <span id="gpsStatus" class="muted">Locating…</span>
-        <button class="icon-btn" id="fieldClose" aria-label="Close">✕</button>
-      </div>
-      <div class="field-grid" id="fieldGrid"></div>
-      <textarea id="fieldNote" placeholder="Optional note (size of rub, track direction, wind, time)…"></textarea>
-      <label class="btn ghost small file-btn">📷 Attach photo<input type="file" id="fieldPhoto" accept="image/*" capture="environment" hidden></label>
-      <p class="muted small">Logs at your phone's GPS fix. Without signal, GPS still works; the map tiles only show if you cached the area beforehand (Data tab).</p>
-    </div>
-  </div>
-
-  <div class="toast hidden" id="toast"></div>
-
-  <script src="vendor/leaflet.js"></script>
-  <script src="vendor/togeojson.umd.js"></script>
-  <script src="vendor/jszip.min.js"></script>
-  <script src="js/core.js"></script>
-  <script src="js/astro.js"></script>
-  <script src="js/terrain.js"></script>
-  <script src="js/analysis.js"></script>
-  <script src="js/cover.js"></script>
-  <script src="js/autoscout.js"></script>
-  <script src="js/io.js"></script>
-  <script src="js/app.js"></script>
-</body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ten Point · Scout Hub</title><meta name="theme-color" content="#132f2b">
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="field.css">
+</head><body>
+<header><svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="#ffc36a" stroke-width="2"><circle cx="21" cy="21" r="17"/><path d="M21 0v8m0 26v8M0 21h8m26 0h8"/><path d="M28 10l-4 14-10 8 4-14z" fill="#ffc36a"/></svg>
+<strong>Scout Hub</strong><span>PHIL BRYANT WMA &nbsp; / &nbsp; MISSISSIPPI</span>
+<button id="rules">Access & rules</button><a href="classic.html">Classic</a></header>
+<main><aside>
+<section><div class="cap">DECEMBER 2026 &nbsp; / &nbsp; 3 SCOUT · 4 HUNT</div><h1>Ten Point <i>Unit</i></h1>
+<nav id="days"></nav>
+<div id="modes"><button id="walk">Walk in</button><button id="ride">ATV + walk</button></div><small id="permission"></small><div id="brief"></div><div id="weather"></div>
+<div class="row"><small id="stamp"></small><button id="refresh">Refresh NWS</button></div>
+</section>
+<section><div class="row"><b class="cap">FIELD ROUTES</b><small>One way · estimated</small></div>
+<div id="list"></div><div id="detail"></div><button id="gpx">Download route GPX ↓</button></section>
+<section><b class="cap">SCOUTING LOG · THIS DEVICE</b>
+<div id="checks"></div><textarea id="note" placeholder="Time, fresh sign, water, access, meeting point…" aria-label="Zone notes"></textarea>
+<div class="row"><small id="saved"></small><button id="export">Export notes ↓</button></div></section>
+</aside>
+<article><div id="map"></div><div id="controls"><button id="fit">All routes</button><button id="base">Trail map</button><button id="gps">◎ Locate</button></div>
+<div id="legend"><span style="--c:#ffba54">ATV trail</span><span style="--c:#60e4ef">Walk</span><span style="--c:#ff87ae">Gap</span><span style="--c:#eef5b3">Boundary</span><b>○ Hunt candidate</b></div>
+<div id="status" role="status" hidden></div></article></main>
+<dialog id="info"><form method="dialog"><button>Close ×</button></form><h2>Before entering</h2>
+<p>From US 61 take MS 465 west about 11½ miles to the west station on the right. Check in and out individually each day. Verify both draw permissions, licenses, WMA permits and posted instructions. During a permit hunt only drawn participants may enter. Confirm any guest provision with <a href="tel:16018593421">601-859-3421</a>.</p>
+<p>Dec 14–16 are small-game days open to scouting under the published schedule. Expect other users, including possible morning waterfowl activity. Wear visible orange. Walk for scouting. ATV access is restricted to designated hunting or fishing routes. No riding public roads, closed routes or plots. Never block a gate. Check west staging and the levee connection locally. The west station symbol does not designate parking.</p>
+<h3>Water & closures</h3>
+<p>Check both links every morning. Deer and scouting access closes at either threshold. Confirm reopening with staff after levels fall.</p>
+<p><a href="https://rivergages.mvr.usace.army.mil/WaterControl/stationinfo2.cfm?dt=S&fid=VCKM6&sid=CE40FF58" target="_blank">Vicksburg ↗</a> closes at 43 ft, reset at 41 ft.<br>
+<a href="https://rivergages.mvr.usace.army.mil/WaterControl/stationinfo2.cfm?dt=S&fid=&sid=CE496C66" target="_blank">Steele Bayou landside ↗</a> closes at 82 ft, reset at 80 ft.</p>
+<p>Dec 12, 4 pm CT readings were 19.87 and 69.50 ft respectively. Local sloughs can still block access. Turn back at water, unclear boundaries or closed signs.</p>
+<h3>Two-person plan</h3><p>Walk each new route together in daylight. Agree on separate areas, return times and a common meeting point before separating. Share any move first. Stay clear of roads, trails and other users. Review the 100-foot road and ATV trail restriction in the brochure. Wear at least 500 square inches of visible solid fluorescent orange or pink during the deer hunt.</p>
+<p>Unit season limit of three deer including at most one legal buck. Minimum inside spread 16 inches or one main beam 20 inches. Check and record harvest before leaving. Review biological sampling and CWD instructions.</p>
+<h3>Map & evidence</h3><p>MDWFP’s June 2026 map places this part of the Delta around Dec 28–Jan 3 for mean breeding. Expect possible searching ahead of that window. Fresh doe use and tracks matter more than a calendar prediction. No sightings or dry crossings are assumed.</p>
+<p>MDWFP GIS layers 0, 2 and 5, retrieved Dec 12, were compared with the 2023 unit PDF and Esri imagery. Thin white lines are mapped foot trails, green lines are ATV trails. Gray roads and the dashed levee sketched from imagery are context only. T marks a trail start, not a confirmed unloading site. X marks a proposed transition to foot travel, subject to signs and safe parking. Pink dotted gaps only connect map symbols. Never follow them as directions. Letter pins are inspection points. Circles are potential habitat to assess on foot. Distances include estimated gaps and end at the letter pin. Return by the same route.</p>
+<p><a href="https://www.mdwfp.com/wildlife-hunting/wmas/phil-bryant-wma" target="_blank">WMA notices and interactive map ↗</a><br>
+<a href="https://www.mdwfp.com/sites/default/files/2026-07/WMA%20Rules%20and%20Regs%20Brochure%20Phil%20Bryant%20-%20Ten%20Point.pdf" target="_blank">2026–27 Ten Point regulations ↗</a><br>
+<a href="https://www.mdwfp.com/sites/default/files/2024-04/phil-bryant-hunt-units-2023-1-v2_1.pdf" target="_blank">MDWFP unit map ↗</a><br>
+<a href="https://www.mdwfp.com/wildlife-hunting/wildlife-species-program/deer-program/deer-breeding-date-map" target="_blank">Breeding map ↗</a> · <a href="https://forecast.weather.gov/MapClick.php?lat=32.47&lon=-90.94" target="_blank">Point forecast ↗</a></p>
+</dialog>
+<script src="vendor/leaflet.js"></script><script src="ten.js"></script><script src="field.js"></script></body></html>
