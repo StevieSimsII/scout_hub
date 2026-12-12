@@ -1,9 +1,9 @@
 {
-  "name": "Scout Hub",
-  "short_name": "Scout Hub",
+  "name": "Ten Point",
+  "short_name": "Ten Point",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#14170f",
-  "theme_color": "#14170f",
+  "background_color": "#132f2b",
+  "theme_color": "#132f2b",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }
