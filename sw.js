@@ -1,4 +1,4 @@
-const APP_CACHE = "scout-hub-app-v7";
+const APP_CACHE = "scout-hub-app-v8";
 const TILE_CACHE = "scout-hub-tiles-v1";
 const APP_FILES = ["./", "index.html", "field.js", "ten.js", "field.css",
   "manifest.webmanifest", "icon.svg", "vendor/leaflet.js", "vendor/leaflet.css"];

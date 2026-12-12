@@ -1,26 +1,39 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ten Point · Phil Bryant WMA</title><meta name="theme-color" content="#132f2b">
+<title>Ten Point · Phil Bryant WMA</title><meta name="theme-color" content="#171b14">
 <link rel="stylesheet" href="vendor/leaflet.css"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="field.css">
 </head><body>
-<header><svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="#ffc36a" stroke-width="2"><circle cx="21" cy="21" r="17"/><path d="M21 0v8m0 26v8M0 21h8m26 0h8"/><path d="M28 10l-4 14-10 8 4-14z" fill="#ffc36a"/></svg>
-<strong>Ten Point</strong><span>PHIL BRYANT WMA &nbsp; / &nbsp; MISSISSIPPI</span>
-<button id="rules">Access & rules</button></header>
+<header>
+<button id="toggle" title="Toggle full map" aria-label="Toggle full map"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M10 4v16"/></svg></button>
+<svg class="buck" viewBox="0 0 48 44" aria-hidden="true"><path d="M8 2Q0 17 18 22L24 39 30 22Q48 17 40 2M5 13 1 8M14 20Q8 13 14 5M18 22 18 14M43 13 47 8M34 20Q40 13 34 5M30 22V14M19 26 10 24 17 31M29 26 38 24 31 31"/></svg>
+<strong>TEN POINT</strong><span>Phil Bryant WMA &nbsp; / &nbsp; Mississippi</span>
+<button id="rules"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l9 4v5q-1 7-9 11-8-4-9-11V6zM8 12l3 3 5-6"/></svg> Access & rules</button></header>
 <main><aside>
-<section><div class="cap">DECEMBER 2026 &nbsp; / &nbsp; 3 SCOUT · 4 HUNT</div><h1>Ten Point <i>Unit</i></h1>
+<nav id="tabs"><button data-tab="plan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m3 0h.1M7 17h2"/></svg> Plan</button><button data-tab="routes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9a3 3 0 1 0 0-6 3 3 0 1 0 0 6 M18 21a3 3 0 1 0 0-6 3 3 0 1 0 0 6 M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8"/></svg> Routes</button><button data-tab="journal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h10M4 4v16h16v-9M9 15l1-4 9-9 3 3-9 9z"/></svg> Field log</button></nav>
+<div id="scroll">
+<section id="plan">
+<div class="row"><b class="cap">December 2026</b><small>3 scout &nbsp; / &nbsp; 4 hunt</small></div>
 <nav id="days"></nav>
-<div id="modes"><button id="walk">Walk in</button><button id="ride">ATV + walk</button></div><small id="permission"></small><div id="brief"></div><div id="weather"></div>
-<div class="row"><small id="stamp"></small><button id="refresh">Refresh NWS</button></div>
+<div id="brief"></div>
+<div class="row"><b class="cap">Conditions</b><button id="refresh">Refresh NWS</button></div>
+<div id="weather"></div><small id="stamp"></small>
+<div class="row"><b class="cap">Planned stops</b><button id="browse">All routes <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="stops"></div>
 </section>
-<section><div class="row"><b class="cap">FIELD ROUTES</b><small>One way · estimated</small></div>
-<div id="list"></div><div id="detail"></div><button id="gpx">Download route GPX ↓</button></section>
-<section><b class="cap">SCOUTING LOG · THIS DEVICE</b>
+<section id="routes" hidden>
+<div id="modes"><button id="walk">Walk in</button><button id="ride">ATV + walk</button></div><small id="permission"></small>
+<div class="row"><b class="cap">Select route</b><small></small></div>
+<div id="list"></div><div id="detail"></div>
+<div class="actions"><button id="gpx"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg> Save GPX</button><button id="add"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h10M4 4v16h16v-9M9 15l1-4 9-9 3 3-9 9z"/></svg> Log sign</button></div></section>
+<section id="journal" hidden><div class="row"><b class="cap">Field log</b><small>Saved on this device</small></div>
+<select id="zone" aria-label="Log area"></select>
 <div id="checks"></div><textarea id="note" placeholder="Time, fresh sign, water, access, meeting point…" aria-label="Zone notes"></textarea>
-<div class="row"><small id="saved"></small><button id="export">Export notes ↓</button></div></section>
-</aside>
-<article><div id="map"></div><div id="controls"><button id="fit">All routes</button><button id="base">Trail map</button><button id="gps">◎ Locate</button></div>
-<div id="legend"><span style="--c:#ffba54">ATV trail</span><span style="--c:#60e4ef">Walk</span><span style="--c:#ff87ae">Gap</span><span style="--c:#eef5b3">Boundary</span><b>○ Hunt candidate</b></div>
+<div class="row"><small id="saved"></small><button id="export"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg> Export notes</button></div><div id="entries"></div></section>
+</div></aside>
+<article><div id="map"></div>
+<div id="controls"><button id="fit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg> All routes</button><button id="layers"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg> Layers</button><button id="gps" aria-label="Locate me" title="Locate me"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 1 0 0 16M12 1v5m0 12v5M1 12h5m12 0h5M12 14a2 2 0 1 0 0-4 2 2 0 1 0 0 4"/></svg></button></div>
+<div id="menu" hidden><button id="base">Trail map</button><label><input checked type="checkbox" id="footpaths"> Foot trails</label><label><input checked type="checkbox" id="tracks"> ATV corridors</label><label><input checked type="checkbox" id="areas"> Hunt candidates</label><label><input checked type="checkbox" id="boundary"> Unit boundary</label></div>
+<div id="legend"><span style="--c:#ffba54">ATV</span><span style="--c:#60e4ef">Walk</span><span style="--c:#ff87ae">Gap</span><span style="--c:#eef5b3">Boundary</span><b>Candidate</b></div>
 <div id="status" role="status" hidden></div></article></main>
 <dialog id="info"><form method="dialog"><button>Close ×</button></form><h2>Before entering</h2>
 <p>From US 61 take MS 465 west about 11½ miles to the west station on the right. Check in and out individually each day. Verify both draw permissions, licenses, WMA permits and posted instructions. During a permit hunt only drawn participants may enter. Confirm any guest provision with <a href="tel:16018593421">601-859-3421</a>.</p>

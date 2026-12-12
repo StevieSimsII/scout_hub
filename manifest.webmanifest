@@ -3,7 +3,7 @@
   "short_name": "Ten Point",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#132f2b",
-  "theme_color": "#132f2b",
+  "background_color": "#171b14",
+  "theme_color": "#171b14",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

@@ -45,8 +45,8 @@ function line(coords,color,weight,opacity=1,dashArray=null){
 line(unit.levee,'#c6c9bf',5,.8,'10 6').bindTooltip('Levee · context only')
 L.marker(unit.levee[1],{interactive:false,icon:L.divIcon({className:'roadLabel',html:'LEVEE',iconSize:[60,15]})}).addTo(map)
 line(unit.road,'#acb5ae',4)
-line(unit.trails,'#fff',1.3,.64)
-line(unit.atv,'#abef78',3,.9)
+const footpaths=line(unit.trails,'#fff',1.3,.64)
+const tracks=line(unit.atv,'#abef78',3,.9)
 const active=L.layerGroup().addTo(map)
 function pin(point,label,style,action,title){
  const size=style==='chosen'?38:30
@@ -55,9 +55,11 @@ function pin(point,label,style,action,title){
 function message(s){clearTimeout(timer);$('status').textContent=s;$('status').hidden=false;timer=setTimeout(()=>$('status').hidden=true,5500)}
 function fit(all=false){
  const pts=(all?keys.map(current):[current(key)]).flatMap(r=>[r.zone,...r.lines.flatMap(a=>a[1])])
- map.fitBounds(pts,{paddingTopLeft:[35,75],paddingBottomRight:[42,86],animate:false,maxZoom:16})
+ map.fitBounds(pts,{paddingTopLeft:[40,63],paddingBottomRight:[42,62],animate:false,maxZoom:16})
 }
+let overview=true
 function draw(all){
+ overview=all
  active.clearLayers()
  for(const id of keys){
   const r=current(id),on=id===key
@@ -66,7 +68,7 @@ function draw(all){
    if(type!=='gap')line(path,'#0c201e',on?8:5,.64).addTo(active)
    line(path,color,on?4.5:3,on?1:.8,type==='gap'?'2 7':null).addTo(active)
   }
-  L.circle(r.zone,{radius:95,color:'#ffca69',weight:2,dashArray:'5 4',fillOpacity:.2}).bindTooltip(id+' · Potential hunt area, verify on foot').addTo(active)
+  if($('areas').checked)L.circle(r.zone,{radius:95,color:'#ffca69',weight:2,dashArray:'5 4',fillOpacity:.2}).bindTooltip(id+' · Potential hunt area, verify on foot').addTo(active)
   pin(r.stop,id,on?'chosen':'',()=>select(id,true),zones[id][0])
  }
  unit.access.forEach((p,i)=>{if(ride&&i===('AB'.includes(key)?0:1))return;pin(p,i?'P':'W','start',()=>message((i?'Hwy 465 parking':'West station · verify parking')+' · '+p.join(', ')),i?'Hwy 465 lot':'West permit station')})
@@ -79,7 +81,7 @@ function draw(all){
 }
 function forecast(){
  const hours=['07','15'].map(h=>wx[(day+14)+'T'+h])
- $('weather').innerHTML=hours.map((v,i)=>'<div>'+(i?'3 PM':'7 AM')+' CT<strong>'+(v?v[0]+'°F · '+(v[1]||'Calm')+' '+v[2]:'Pending')+'</strong>'+(v?v[3]:'Check NWS before entry')+'</div>').join('')
+ $('weather').innerHTML=hours.map((v,i)=>'<div>'+(i?'3 PM':'7 AM')+' CT<strong>'+(v?icons[/rain|shower/i.test(v[3])?'rain':/sun/i.test(v[3])?'sun':'cloud']+v[0]+'°F':'Pending')+'</strong>'+(v?'<em>'+(v[1]||'Calm')+' '+v[2]+'</em>':'')+(v?v[3]:'Check NWS before entry')+'</div>').join('')
  $('stamp').textContent='NWS · '+stamp
  const wind=zones[key][3],dirs=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW']
  $('wind').textContent='If the crossing is '+dirs[(dirs.indexOf(wind)+8)%16]+' of your position, favor wind from '+dirs[(dirs.indexOf(wind)+8)%16]+'. '+hours.map((v,i)=>{
@@ -101,15 +103,15 @@ function select(id,scroll=false,all=false){
  $('focus').onclick=()=>map.setView(r.stop,16)
  $('checks').innerHTML=['Access walked and clear','Fresh deer sign','Water or pressure concern'].map((s,i)=>'<label><input type="checkbox" '+(log[id]?.checks?.[i]?'checked':'')+'> '+s+'</label>').join('')
  $('note').value=log[id]?.note||'';$('saved').textContent='Zone '+id+' · local only'
- forecast();draw(all)
- if(scroll){if(innerWidth<=800)window.scrollTo(0,$('list').getBoundingClientRect().top+scrollY-$('map').offsetHeight-12);else $('list').scrollIntoView({block:'start'})}
+ $('zone').value=id;stopCards();forecast();draw(all)
+ if(scroll){openTab('routes');fit(false)}
 }
 function showDay(i,all=false){
  day=i;ride=i>=3
  $('days').innerHTML='Mon Tue Wed Thu Fri Sat Sun'.split(' ').map((d,j)=>'<button data-day="'+j+'" class="'+(i===j?'active':'')+'">'+d+'<strong>'+(14+j)+'</strong></button>').join('')
  const [order,title,task]=plan[i]
- $('brief').innerHTML='<h2>'+title+'</h2><p>'+task+'</p><small>'+(i<3?'Walk only · ':'Verify sign first · ')+order.split('').map(k=>k+' '+zones[k][0]).join(' / ')+'</small>'
- select(order[0],false,all)
+ $('brief').innerHTML='<div class=phase>'+title.split(' · ')[0]+' day '+(i<3?i+1:i-2)+'</div><h2>'+title.split(' · ')[1]+'</h2><p>'+task+'</p><small>'+(i<3?'Walk only · ':'Verify sign first · ')+order.split('').map(k=>k+' '+zones[k][0]).join(' / ')+'</small>'
+ select(order[0],false,true)
 }
 $('days').onclick=e=>{const b=e.target.closest('button');if(b)showDay(+b.dataset.day)}
 $('list').onclick=e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)}
@@ -140,6 +142,50 @@ async function refresh(){
  }catch{message('NWS unavailable · showing saved forecast')}finally{$('refresh').textContent='Refresh NWS'}
 }
 $('refresh').onclick=refresh
+const icons={'arrow': '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>', 'rain': '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 14A4 4 0 0 1 6 6a6 6 0 0 1 12 1 4 4 0 0 1 0 7M9 16l-2 5m7-5-2 5m7-5-2 5"/></svg>', 'sun': '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 1 0 0 10M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>', 'cloud': '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 0-10 6 6 0 0 1 11 2 4 4 0 1 1 0 8z"/></svg>'}
+function openTab(name){
+ document.body.classList.remove('full')
+ for(const b of $('tabs').children){
+  const selected=b.dataset.tab===name
+  b.setAttribute('aria-pressed',selected)
+  $(b.dataset.tab).hidden=!selected
+ }
+ $('scroll').scrollTop=0
+ map.invalidateSize()
+ if(name==='journal')entries()
+}
+function entries(){
+ $('entries').replaceChildren()
+ for(const k of keys){
+  if(!log[k])continue
+  const b=document.createElement('button')
+  b.textContent=k+' · '+zones[k][0]+' — '+(log[k].note||'Checklist updated')
+  b.onclick=()=>{select(k);openTab('journal')}
+  $('entries').append(b)
+ }
+}
+function stopCards(){
+ $('stops').innerHTML=[...plan[day][0]].map(k=>{
+  const r=current(k),x=ride?splitRoute(r):null
+  return '<button data-key="'+k+'"><b>'+k+'</b><span>'+zones[k][0]+'<small>'+(x?x.miles.toFixed(2)+' mi ATV + '+x.walk.toFixed(2):r.miles)+' mi walk · one way</small></span>'+icons.arrow+'</button>'
+ }).join('')
+}
+$('zone').innerHTML=keys.map(k=>'<option value="'+k+'">'+k+' · '+zones[k][0]+'</option>').join('')
+$('zone').onchange=()=>select($('zone').value)
+$('note').addEventListener('input',entries)
+$('checks').addEventListener('change',entries)
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)openTab(b.dataset.tab)}
+$('browse').onclick=()=>{openTab('routes');draw(true)}
+$('add').onclick=()=>openTab('journal')
+$('stops').onclick=e=>{const b=e.target.closest('button');if(b)select(b.dataset.key,true)}
+$('toggle').onclick=()=>{document.body.classList.toggle('full');map.invalidateSize()}
+$('layers').onclick=()=>{$('menu').hidden=!$('menu').hidden}
+map.on('click',()=>$('menu').hidden=true)
+for(const [id,layer] of Object.entries({footpaths,tracks,boundary:border})){
+ $(id).onchange=e=>e.target.checked?layer.addTo(map):layer.remove()
+}
+$('areas').onchange=()=>draw(overview)
+openTab('plan')
 showDay(day,true)
 if(navigator.onLine)refresh()
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')
